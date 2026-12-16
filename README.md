@@ -1,29 +1,81 @@
-# Aloqa FastAPI 2.0
+# Xabarim · Django 5.2 · WSGI
 
-PythonAnywhere uchun PYTHONANYWHERE.md ni oching. server.py ichidagi ASGI ilova nomi server:app. Bitta worker bilan ishlating. /health holatni qaytaradi. /docs umumiy yo‘llarni ko‘rsatadi. /api/{action} FormData bilan ishlaydi, POST uchun Origin va login qilingach sid cookie kerak. WebSocket uzilganda ochiq sahifa har 5 soniyada yangilanadi. Jonli holat, yozish indikatori va qo‘ng‘iroqlar WebSocket talab qiladi.
+Python 3.12 yoki 3.13. Mustaqil Django loyihasi. Avvalgi ~/mysite/manage.py, mysite/settings.py va xabarim/server.py o‘zgartirilmaydi. Yangi ish papkasi /home/xabarim/mysite/XabarimDjango bo‘ladi.
 
-## Avvalgi versiyadan o‘tish
+## PythonAnywhere uchun o‘rnatish
 
-Eski papkada python server.py backup buyrug‘ini bajaring. Eski serverni to‘xtating. Yangi papkaga hosil bo‘lgan backup-....db nusxasini aloqa.db nomi bilan joylang. Ishlayotgan yangi bazani ustidan yozmang. Yangi papkadan ishga tushiring. Hisoblar, guruhlar, media va xabarlar saqlanadi. Sessiyalar ham ko‘chadi, shuning uchun nusxani oshkor qilmang.
+1. Web sahifasida eski Virtualenv, Source code, Working directory va WSGI fayli tarkibini qaytarish uchun saqlang. Files orqali XabarimDjango.zip ni /home/xabarim/mysite ichiga yuklang. Diskda baza nusxalari uchun yetarli joy borligini tekshiring.
+2. Bash konsolida quyidagilarni bajaring. Eski aloqa muhiti o‘z joyida qoladi. PythonAnywhere Web dagi Python versiyasi virtual muhit bilan bir xil bo‘lsin.
 
-# Aloqa • kichik jamoa uchun sinov versiyasi
+```bash
+cd /home/xabarim/mysite
+unzip -n XabarimDjango.zip
+mkvirtualenv xabarim_dj --python=python3.13
+cd /home/xabarim/mysite/XabarimDjango
+bash setup.sh
+```
 
-## Windows
-1. ZIP ichidagi Aloqa papkasini to‘liq chiqaring. Python 3.12 va pip kerak. O‘rnatishda Pythonni PATH ga qo‘shing.
-2. START.bat ni bosing. Birinchi safar internet orqali FastAPI va boshqa kutubxonalar o‘rnatiladi. Konsol oynasini ochiq qoldiring. Brauzer ochilmasa http://127.0.0.1:8080/ manziliga kiring.
-3. Ro‘yxatdan o‘ting. Login uchun 3–30 ta lotin harfi, raqam yoki pastki chiziq, parol uchun 8–128 belgi ishlating. Alohida inkognito oynasida boshqa login bilan ro‘yxatdan o‘ting. Kontaktlar bo‘limidan ismni tanlang va «Xabar yozish»ni bosing.
-4. Administrator tayinlash uchun serverni Ctrl+C bilan to‘xtating. ADMIN.bat ni oching va o‘zingiz ro‘yxatdan o‘tkazgan loginni kiriting. START.bat ni qayta oching. Chap yuqoridagi profil rasmini bosib boshqaruv paneliga o‘ting.
-5. Ovoz yozish uchun mikrofonni, so‘ng to‘xtatish tugmasini va yuborish belgisini bosing. Qo‘ng‘iroq uchun ikkala hisob ham onlayn bo‘lsin. Kamera va mikrofonga brauzerda ruxsat bering.
+Keyingi safar konsol ochilganda workon xabarim_dj va cd ~/mysite/XabarimDjango kifoya. setup.sh kutubxonalar, migratsiyalar, statik fayllar va testlarni bajaradi. Xato chiqsa, saytni o‘zgartirishdan oldin uni tuzating. Test bazasi alohida bo‘lib, vaqtinchalik ikki hisob haqidagi satr sinov importiga tegishli.
 
-## Foydalanish
-Xabar yonidagi uch nuqta javob, yo‘naltirish, o‘z xabarini tahrirlash va o‘chirish menyusini ochadi. Bitta belgi server saqlaganini, ikkita belgi qolgan barcha joriy a’zolar suhbatni ochganini bildiradi. Qidiruv oxirgi 5000 xabarni qamraydi. Guruhga qo‘shilgan odam avvalgi tarixni ham ko‘radi. Bloklash shaxsiy aloqaga tegishli. Kontaktlarda barcha faol hisoblar chiqadi. Bildirishnomalar sahifa ochiq va boshqa oynada bo‘lganda ishlaydi.
+3. Eski ma’lumotlar kerak bo‘lsa, avval eski dasturga yozishni to‘xtating. Eski bazaning zaxirasini SQLite yordamida oling. WAL va SHM fayllarini qo‘lda o‘chirmang. Quyidagini yangi administrator yaratishdan OLDIN faqat bir marta bajaring.
 
-## Server va ma’lumotlar
-Linux yoki macOS da Python 3.12 virtual muhitida pip install -r requirements.txt va python server.py buyruqlarini bajaring. python server.py admin LOGIN orqali mavjud hisobni admin qiling va qayta boshlang. pip install -r requirements-test.txt orqali sinov klientini o‘rnating. python test.py vaqtinchalik bazada sinov o‘tkazadi.
-python server.py backup buyrug‘i xabarlar, fayllar, sessiyalar va hisoblarni backup-VAQT.db ga nusxalaydi. Nusxani himoyalangan joyda saqlang. Tiklashda serverni to‘xtating, aloqa.db hamda unga tegishli -wal va -shm fayllarini boshqa papkaga ko‘chiring, nusxani aloqa.db nomi bilan joylang va serverni ishga tushiring.
+```bash
+cd ~/mysite/XabarimDjango
+umask 077
+SNAPSHOT="$HOME/aloqa-$(date +%Y%m%d-%H%M%S).db"
+python - "$SNAPSHOT" <<'PY'
+import sqlite3,sys
+src=sqlite3.connect('file:/home/xabarim/mysite/xabarim/aloqa.db?mode=ro',uri=True)
+dst=sqlite3.connect(sys.argv[1])
+src.backup(dst)
+dst.close()
+src.close()
+PY
+python manage.py import_aloqa "$SNAPSHOT"
+```
 
-Docker uchun docker compose up -d --build ishlating. Alohida baza data jildida saqlanadi. docker compose exec chat python server.py admin LOGIN va docker compose restart chat orqali adminni belgilang. Nginx namunasi uchun domen va TLS sertifikat yo‘llarini almashtiring. Internet uchun HTTPS/WSS kerak. ICE muhit o‘zgaruvchisi WebRTC iceServers JSON ro‘yxatini oladi. Standart ro‘yxat bo‘sh. Turli tarmoqlar uchun o‘z STUN/TURN xizmatingiz va qisqa muddatli ruxsat ma’lumotlarini sozlang. Brauzerga uzatiladigan ICE ichiga doimiy sirlarni qo‘ymang.
+Import hisoblar, eski parol xeshlari, profil, guruhlar, a’zolar, yozishmalar, fayllar, bloklash va shikoyatlarni ko‘chiradi. Eski admin maqomi, audit va sessiyalar ko‘chmaydi. Import faqat bo‘sh bazaga bajariladi. Oldingi Django loyihasi bazasi alohida bo‘lib qoladi. Import uzilsa, tranzaksiya bekor qilinadi.
 
-## Chegaralar
-Bitta FastAPI + Uvicorn jarayoni, oddiy JavaScript, SQLite. Yuklangan fayllar bazada saqlanadi. 15 MiB gacha JPG, JPEG, PNG, WebP, MP4, MP3, OGG, WAV, M4A, WebM audio, PDF va DOCX. Kengaytma va hajm tekshiriladi, antivirus yo‘q. Xabarlar serverda ochiq saqlanadi, E2EE yo‘q. Maxfiy ma’lumot ishlatmang.
-Ommaviy foydalanishdan oldin xavfsizlik auditi, proksi darajasida so‘rov cheklovlari, ro‘yxatdan o‘tishni tasdiqlash, parol tiklash, fayllarni skanerlash, monitoring va yuklama sinovi zarur. Proksi ortida ilova IP limitini barcha mehmonlar bo‘lishadi. PostgreSQL, Redis, S3, fon push, bir nechta server va avtomatik zaxiralash kiritilmagan. Docker, Windows va media qurilmalari ushbu muhitda sinovdan o‘tkazilmagan.
+4. Yangi, avval ishlatilmagan administrator loginini tanlang. Login uchun 3–30 ta kichik lotin harfi, raqam va pastki chiziq ishlating. Parol kiritilganda terminalda belgilar ko‘rinmaydi.
+
+```bash
+python manage.py createsuperuser
+cat pythonanywhere_wsgi.py
+```
+
+5. PythonAnywhere → Web → xabarim.pythonanywhere.com bo‘limida quyidagilarni sozlang.
+
+| Maydon | Qiymat |
+|---|---|
+| Python | 3.13 |
+| Source code | /home/xabarim/mysite/XabarimDjango |
+| Working directory | /home/xabarim/mysite/XabarimDjango |
+| Virtualenv | /home/xabarim/.virtualenvs/xabarim_dj |
+
+Web → WSGI configuration file ichidagi matnni pythonanywhere_wsgi.py tarkibi bilan almashtiring. Save, so‘ng Reload ni bosing. Eski mysite/wsgi.py fayliga tegmang. HTTPS yoqilgan bo‘lishi kerak. WhiteNoise /xabarim-static/ orqali admin dizaynini beradi. Web → Static files da /media/ yoki / kabi yangi yo‘llarni to‘suvchi eski xaritalash bo‘lsa, uni avval qayd etib, o‘chirib qo‘ying. /media/ so‘rovlari Django orqali a’zolikni tekshiradi. Baza, arxiv va .secret faylini ommaviy katalogga qo‘ymang.
+
+6. https://xabarim.pythonanywhere.com/health, /admin/ va bosh sahifani tekshiring. Ikki alohida brauzer profilida kirib sinang. Xatolik bo‘lsa Web → Error log ning oxirgi satrlarini tekshiring. Qaytish uchun eski WSGI tarkibi, virtual muhit va Web yo‘llarini tiklab Reload ni bosing. Bu paytda yangi yozishmalar eski bazaga avtomatik o‘tmaydi.
+
+## Windows va VS Code
+
+ZIP ni to‘liq oching. Python 3.12 yoki 3.13 bilan START.bat ni ishga tushiring. Birinchi o‘rnatishda internet kerak. http://127.0.0.1:8000/ ni oching. ADMIN.bat mahalliy administrator yaratadi. Import kerak bo‘lsa, ro‘yxatdan o‘tishdan va admin yaratishdan avval .venv ichidagi Python bilan import_aloqa buyrug‘ini bajaring.
+
+## Ishlatish
+
+Kontaktlar barcha faol chat hisoblarini ko‘rsatadi. Profil orqali rasm, ism, tavsif va parolni almashtirish, bildirishnomalar va tungi rejimni boshqarish mumkin. Admin panelida shikoyatni ko‘rish va hisobning Active belgisini olib tashlab kirishni cheklash mumkin. Chatda ishlatilgan loginlarni o‘zgartirmang. Hisobni o‘chirish o‘rniga faolsizlantiring.
+
+Guruh yaratishda bitta a’zo tanlang, boshqalarini sarlavha menyusidan qo‘shing. Yangi a’zo avvalgi tarixni ko‘radi. Guruh egasi rol berishi va egalikni topshirishi mumkin. Bloklash shaxsiy aloqaga taalluqli. Bir belgi saqlanganini, ikki belgi barcha joriy suhbatdoshlar chatni ochganini anglatadi. Qidiruv oxirgi 5000 xabar ichida ishlaydi. Ovoz yozilgach to‘xtatish va yuborish tugmalarini bosing.
+
+## Texnik chegaralar
+
+WSGI uchun HTTP so‘rovlari har 3 soniyada, qo‘ng‘iroqda taxminan 1,2 soniyada takrorlanadi. Sahifa yopilganda push ishlamaydi. Onlayn holat 35 soniyagacha kechikishi mumkin. Signal birinchi faol oynaga boradi. WebRTC uchun HTTPS yoki localhost, brauzer ruxsatlari va mos tarmoq kerak. ICE muhiti JSON ro‘yxatidir. Standart qiymat []. Turli tarmoqlar uchun STUN/TURN talab qilinishi mumkin. ICE brauzerga beriladi, unga doimiy maxfiy kalit qo‘ymang. Audio/video media uzatish to‘liq tekshirilmagan.
+
+Baza xabarlarni va 15 MiB gacha fayllarni saqlaydi. Fayl turi va boshlang‘ich tarkibi tekshiriladi, antivirus yo‘q. E2EE, telefon/email tasdiqlash va elektron pochta orqali parolni tiklash yo‘q. SMS yoki email xizmatlari ulanmagan. Administrator zaruratda python manage.py changepassword LOGIN orqali yangi parol belgilashi mumkin. Keng ommaga ochishdan avval qo‘shimcha himoya, yuklama sinovi, kvota va zaxiralash rejasini belgilang. Loyiha kichik guruh sinoviga mo‘ljallangan. SQLite va lokal so‘rov limiti ko‘p server uchun mo‘ljallanmagan.
+
+## Texnik xizmat
+
+- python manage.py test chat — avtomatik sinovlar.
+- python manage.py backup_chat — yangi bazaning vaqt belgili zaxirasi. Uni himoyalangan alohida joyga nusxalang. Tiklashdan oldin saytga yozishni to‘xtating, amaldagi bazani saqlang va nusxani xabarim.sqlite3 nomi bilan joylang. .secret faylini saqlang.
+- python manage.py clearsessions — muddati o‘tgan sessiyalarni tozalash.
+- python manage.py check — Django konfiguratsiyasi tekshiruvi.
+- XABARIM_HTTPS=1 python manage.py check --deploy — HTTPS tekshiruvi. Umumiy hostingda HSTS subdomenlar va preload uchun yoqilmagan. Ushbu ikki ogohlantirish kutiladi.

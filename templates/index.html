@@ -1,0 +1,1181 @@
+{% verbatim %}<!doctype html>
+<html lang="uz">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Xabarim • Messenjer</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      --bg: #eff4f6;
+      --paper: white;
+      --ink: #173345;
+      --mut: #687e8b;
+      --line: #e4ebee;
+      --mint: #ddf6ef;
+      --green: #087969;
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 15px/1.45 system-ui;
+    }
+    body.dark {
+      --bg: #101d26;
+      --paper: #192c38;
+      --ink: #ecf6fa;
+      --mut: #9eb6bf;
+      --line: #304553;
+      --mint: #20534f;
+      --green: #178474;
+    }
+    button,
+    input,
+    textarea {
+      font: inherit;
+      color: inherit;
+      background: transparent;
+      border: 0;
+      border-radius: 13px;
+      padding: 10px 13px;
+      min-width: 0;
+    }
+    button {
+      cursor: pointer;
+      font-weight: 550;
+    }
+    button:hover,
+    .selected {
+      background: var(--mint);
+    }
+    .primary {
+      background: var(--green) !important;
+      color: white;
+    }
+    .red {
+      color: #ed5555;
+    }
+    input,
+    textarea {
+      background: var(--bg);
+      width: 100%;
+      outline-color: #139d89;
+    }
+    main,
+    section,
+    aside,
+    #messages,
+    .stack {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    main {
+      height: 100dvh;
+      flex-direction: row;
+      max-width: 1600px;
+      margin: auto;
+    }
+    aside {
+      width: 345px;
+      background: var(--paper);
+      border-right: 1px solid var(--line);
+    }
+    section {
+      flex: 1;
+      min-width: 0;
+      background: radial-gradient(var(--line) 1px, transparent 1px) 0 0/18px
+        18px;
+    }
+    .row,
+    header,
+    footer {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    header,
+    footer {
+      padding: 12px 17px;
+      background: var(--paper);
+      border-bottom: 1px solid var(--line);
+    }
+    footer {
+      border-top: 1px solid var(--line);
+    }
+    .pad {
+      padding: 12px 16px;
+    }
+    .fill {
+      flex: 1;
+      min-width: 0;
+    }
+    .crop {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    small,
+    .muted {
+      color: var(--mut);
+      font-size: 13px;
+      display: block;
+    }
+    .avatar,
+    .logo {
+      width: 43px;
+      height: 43px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: white;
+      font-size: 18px;
+      font-weight: 700;
+      flex-shrink: 0;
+      object-fit: cover;
+    }
+    .logo {
+      border-radius: 15px;
+      background: linear-gradient(130deg, #13ba96, #056e70);
+      font-size: 24px;
+    }
+    .item {
+      text-align: left;
+      width: 100%;
+      padding: 12px;
+    }
+    .scroll,
+    #messages {
+      overflow: auto;
+      flex: 1;
+      padding: 8px;
+    }
+    #messages {
+      display: block;
+      padding: 20px clamp(12px, 4vw, 65px);
+    }
+    article {
+      width: fit-content;
+      max-width: 78%;
+      padding: 9px 14px;
+      margin: 6px 0;
+      border-radius: 17px 17px 17px 3px;
+      background: var(--paper);
+      box-shadow: 0 1px 3px #16344514;
+      overflow-wrap: anywhere;
+    }
+    article.mine {
+      margin-left: auto;
+      background: var(--mint);
+      border-radius: 17px 17px 3px;
+    }
+    article small {
+      text-align: right;
+      font-size: 11px;
+    }
+    article button {
+      padding: 1px 6px;
+    }
+    article img,
+    video,
+    audio {
+      max-width: 100%;
+      max-height: 35vh;
+      border-radius: 12px;
+    }
+    article img {
+      display: block;
+      max-width: min(340px, 100%);
+    }
+    a {
+      color: inherit;
+    }
+    blockquote {
+      border-left: 3px solid #13af91;
+      margin: 4px 0;
+      padding: 5px 10px;
+      background: #7299a51c;
+    }
+    textarea {
+      resize: none;
+    }
+    dialog,
+    .card {
+      border: none;
+      background: var(--paper);
+      color: inherit;
+      width: min(420px, 94vw);
+      border-radius: 24px;
+      padding: 26px;
+      box-shadow: 0 20px 80px #06314322;
+    }
+    dialog::backdrop {
+      background: #102a3d66;
+    }
+    .stack {
+      gap: 12px;
+    }
+    #auth,
+    #empty {
+      display: grid;
+      place-items: center;
+      height: 100dvh;
+      background: radial-gradient(
+        ellipse at 20% 10%,
+        #16bb9d25,
+        transparent 60%
+      );
+    }
+    #empty {
+      height: 100%;
+      text-align: center;
+    }
+    h1,
+    h2,
+    p {
+      margin: 4px 0;
+    }
+    .badge {
+      background: #0a9682;
+      color: white;
+      border-radius: 18px;
+      padding: 2px 8px;
+      font-size: 12px;
+    }
+    #toast {
+      position: fixed;
+      bottom: 90px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 12px 18px;
+      border-radius: 16px;
+      background: #183648;
+      color: white;
+      z-index: 10;
+    }
+    #back,
+    [hidden] {
+      display: none !important;
+    }
+    #call {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      z-index: 9;
+    }
+    #self {
+      width: 90px;
+    }
+    .center {
+      text-align: center;
+    }
+    .tab {
+      font-size: 13px;
+      padding: 8px;
+    }
+    .icon {
+      font-size: 21px;
+      padding: 6px 9px;
+    }
+    @media (max-width: 730px) {
+      aside {
+        width: 100%;
+      }
+      main.open aside,
+      main:not(.open) section {
+        display: none;
+      }
+      #back {
+        display: block !important;
+      }
+      header,
+      footer {
+        padding: 9px;
+        gap: 3px;
+      }
+      article {
+        max-width: 90%;
+      }
+      .icon {
+        padding: 6px;
+      }
+    }
+  </style>
+  <div id="auth">
+    <form class="card stack" id="login">
+      <div class="row">
+        <div class="logo">↗</div>
+        <h1>Xabarim</h1>
+      </div>
+      <p class="muted">Shaxsiy va guruh suhbatlari</p>
+      <h2 id="heading">Kirish</h2>
+      <input
+        name="t"
+        placeholder="Ism va familiya"
+        hidden
+        maxlength="45"
+      /><input
+        name="v"
+        placeholder="Login"
+        required
+        autocomplete="username"
+      /><input
+        name="p"
+        autocomplete="current-password"
+        placeholder="Parol · kamida 8 belgi"
+        type="password"
+        minlength="8"
+        required
+      /><button class="primary" id="submit">Kirish</button
+      ><button type="button" id="switcher">Ro‘yxatdan o‘tish</button>
+    </form>
+  </div>
+  <main hidden id="app">
+    <aside>
+      <header>
+        <div class="logo">↗</div>
+        <div class="fill">
+          <h2>Xabarim</h2>
+          <small id="status"></small>
+        </div>
+        <button
+          onclick="profile()"
+          id="me"
+          title="Profil"
+          style="padding: 0"
+        ></button>
+      </header>
+      <div class="stack pad">
+        <input id="search" placeholder="Ism yoki login bo‘yicha qidiring" />
+        <div class="row" id="tabs"></div>
+        <button class="primary" onclick="group()">＋ Yangi guruh</button>
+      </div>
+      <div class="scroll" id="list"></div>
+    </aside>
+    <section>
+      <div id="empty">
+        <div class="pad">
+          <div class="logo" style="margin: 0 auto 16px">↗</div>
+          <h2>Suhbatni boshlang</h2>
+          <p class="muted">Kontaktlardan suhbatdosh tanlang.</p>
+          <br /><button class="primary" onclick="tab(1)">
+            Kontaktlarni ochish
+          </button>
+        </div>
+      </div>
+      <div id="room" hidden class="stack fill" style="gap: 0">
+        <header>
+          <button id="back" onclick="openChat(0)">‹</button>
+          <div
+            id="title"
+            class="row fill"
+            onclick="info()"
+            style="cursor: pointer"
+          ></div>
+          <div id="calls">
+            <button
+              class="icon"
+              title="Ovozli qo‘ng‘iroq"
+              onclick="dial(false)"
+            >
+              ☎</button
+            ><button class="icon" title="Video qo‘ng‘iroq" onclick="dial(true)">
+              📹
+            </button>
+          </div>
+          <button onclick="info()">•••</button>
+        </header>
+        <div id="messages"></div>
+        <div id="context" class="pad" hidden></div>
+        <footer>
+          <button class="icon" title="Fayl" onclick="$('file').click()">
+            ＋</button
+          ><input type="file" hidden id="file" /><textarea
+            class="fill"
+            id="text"
+            rows="1"
+            placeholder="Xabar yozing…"
+            maxlength="4000"
+          ></textarea
+          ><button id="mic" class="icon" onclick="recordVoice()">🎙</button
+          ><button class="primary icon" onclick="send()" title="Yuborish">
+            ➤
+          </button>
+        </footer>
+      </div>
+    </section>
+  </main>
+  <dialog id="modal"></dialog>
+  <div hidden id="toast"></div>
+  <div id="call" hidden class="card stack">
+    <b id="caller"></b><video autoplay playsinline id="remote"></video
+    ><video muted autoplay playsinline id="self"></video
+    ><button hidden class="primary" id="accept">Qabul qilish</button
+    ><button onclick="mute(this)">Mikrofonni o‘chirish</button
+    ><button class="red" onclick="hang()">Yakunlash</button>
+  </div>
+  <script>
+    const $ = (id) => document.getElementById(id),
+      esc = (x) =>
+        String(x ?? "")
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;")
+          .replaceAll("'", "&#39;");
+    let S = {},
+      C = 0,
+      T = 0,
+      M = [],
+      limit = 100,
+      reply = 0,
+      edit = 0,
+      file,
+      ws,
+      reg = false,
+      timer,
+      rec,
+      serial = 0,
+      seq = 0,
+      query = "",
+      typing = 0;
+    function toast(t) {
+      if ($("modal").open) $("modal").close();
+      $("toast").textContent = t;
+      $("toast").hidden = false;
+      clearTimeout(timer);
+      timer = setTimeout(() => ($("toast").hidden = true), 3500);
+    }
+    window.onunhandledrejection = (e) => toast(e.reason.message || "Xatolik");
+    async function api(a, d = {}) {
+      let body = new FormData();
+      for (let k in d) body.append(k, d[k]);
+      let r = await fetch("/api/" + a, {
+        method: "POST",
+        body,
+        headers: {
+          "X-CSRFToken":
+            document.cookie
+              .split("; ")
+              .find((x) => x.startsWith("csrftoken="))
+              ?.split("=")[1] || "",
+        },
+      });
+      if (r.status == 401) {
+        if (S.me) location.reload();
+        throw Error("");
+      }
+      if (!r.ok)
+        throw Error(
+          r.status === 403
+            ? "Sahifani qayta oching"
+            : r.status >= 500
+              ? "Serverda xatolik"
+              : (await r.text()).slice(0, 150),
+        );
+      return r.json();
+    }
+    document.body.classList.toggle("dark", localStorage.dark == "1");
+    $("switcher").onclick = () => {
+      reg = !reg;
+      $("login").elements.t.hidden = !reg;
+      $("heading").textContent = $("submit").textContent = reg
+        ? "Ro‘yxatdan o‘tish"
+        : "Kirish";
+      $("switcher").textContent = reg ? "Kirish" : "Ro‘yxatdan o‘tish";
+    };
+    $("login").onsubmit = async (e) => {
+      e.preventDefault();
+      await api(
+        reg ? "register" : "login",
+        Object.fromEntries(new FormData(e.target)),
+      );
+      location.reload();
+    };
+    const user = (u) => S.users.find((x) => x.u == u) || { n: u, u },
+      nameOf = (u) => user(u).n,
+      chat = () => S.chats.find((x) => x.id == C),
+      peer = (x) => x.people.find((u) => u != S.me),
+      label = (x) => x.title || nameOf(peer(x)),
+      btn = (t, a, cl = "") =>
+        '<button class="' +
+        cl +
+        '" onclick="' +
+        a +
+        '">' +
+        esc(t) +
+        "</button>";
+    function avatar(u, n = nameOf(u)) {
+      return user(u).photo
+        ? '<img class=avatar src="' + user(u).photo + '">'
+        : '<span class=avatar style="background:hsl(' +
+            ((n.charCodeAt(0) * 37) % 360) +
+            ' 42% 46%)">' +
+            esc(n[0].toUpperCase()) +
+            "</span>";
+    }
+    function tab(t) {
+      T = t;
+      $("search").value = "";
+      render();
+    }
+    $("search").oninput = render;
+    function render() {
+      for (const x of S.chats)
+        if (x.people.some((u) => !/^[a-z0-9_]{3,30}$/.test(u)))
+          throw Error("Guruhda login formati xato");
+
+      $("me").innerHTML = avatar(S.me);
+      $("tabs").innerHTML = ["Chatlar", "Kontaktlar", "Guruhlar", "Arxiv"]
+        .map((n, i) =>
+          btn(n, "tab(" + i + ")", "tab " + (i == T ? "selected" : "")),
+        )
+        .join("");
+      let s = $("search").value.toLowerCase(),
+        html = "";
+      if (T == 1 || s)
+        for (let { u, n } of S.users)
+          if (u != S.me && (n + " " + u).toLowerCase().includes(s))
+            html +=
+              '<button class="item row" onclick="contact(\'' +
+              u +
+              "')\">" +
+              avatar(u) +
+              '<div class="fill crop">' +
+              esc(n) +
+              "<small>@" +
+              u +
+              (S.online.includes(u) ? " · onlayn" : "") +
+              "</small></div></button>";
+      if (T != 1)
+        for (let x of S.chats.sort(
+          (a, b) => b.pin - a.pin || (b.last.id || 0) - (a.last.id || 0),
+        )) {
+          if (
+            (!s && (!!x.archive != (T == 3) || (T == 2 && !x.owner))) ||
+            !label(x).toLowerCase().includes(s)
+          )
+            continue;
+          html +=
+            '<button class="item row ' +
+            (C == x.id ? "selected" : "") +
+            '" onclick="openChat(' +
+            x.id +
+            ')">' +
+            avatar(x.owner ? "" : peer(x), label(x)) +
+            '<div class="fill crop">' +
+            (x.pin ? "★ " : "") +
+            esc(label(x)) +
+            "<small class=crop>" +
+            esc(x.last.t || x.last.f || "Yangi suhbat") +
+            "</small></div>" +
+            (x.count ? "<span class=badge>" + x.count + "</span>" : "") +
+            "</button>";
+        }
+      $("list").innerHTML =
+        html || '<p class="center muted">Hozircha ro‘yxat bo‘sh</p>';
+      let x = chat();
+      $("app").classList.toggle("open", !!x);
+      $("empty").hidden = !!x;
+      $("room").hidden = !x;
+      if (!x) return;
+      $("calls").hidden = !!x.owner;
+      $("title").innerHTML =
+        avatar(x.owner ? "" : peer(x), label(x)) +
+        '<div class="fill crop"><b>' +
+        esc(label(x)) +
+        "</b><small id=presence>" +
+        (x.typing.length
+          ? esc(nameOf(x.typing[0])) + " yozmoqda…"
+          : x.owner
+            ? x.people.length + " a’zo"
+            : S.online.includes(peer(x))
+              ? "Onlayn"
+              : "Oflayn") +
+        "</small></div>";
+    }
+    async function refresh() {
+      let id = ++seq,
+        s = await api("state");
+      for (let e of s.signals) incoming(e).catch((err) => toast(err.message));
+      if (id != seq) return;
+      if (S.me)
+        for (let x of s.chats) {
+          let old = S.chats.find((z) => z.id == x.id);
+          if (
+            !x.muted &&
+            x.count &&
+            x.last.u != s.me &&
+            x.last.id > (old?.last.id || 0) &&
+            document.hidden &&
+            window.Notification?.permission == "granted"
+          ) {
+            try {
+              new Notification("Xabarim", {
+                body: "Yangi xabar · " + label(x),
+              });
+            } catch {}
+          }
+        }
+      S = s;
+      render();
+      if (chat()) await historyLoad();
+      else if (C) openChat(0);
+      $("status").textContent = "@" + S.me + " · onlayn";
+    }
+    async function openChat(id) {
+      $("modal").close();
+      if (rec?.state == "recording") rec.stop();
+      C = id;
+      limit = 100;
+      query = "";
+      $("text").value = "";
+      $("messages").innerHTML = "";
+      clearCompose();
+      render();
+      if (id) await historyLoad(true);
+    }
+    function media(m) {
+      if (!m.f) return "";
+      let url = "/media/" + m.id,
+        k = m.kind.split("/")[0];
+      return (
+        (k == "image"
+          ? '<img src="' + url + '">'
+          : k == "application"
+            ? ""
+            : "<" +
+              k +
+              ' controls preload=metadata src="' +
+              url +
+              '"></' +
+              k +
+              ">") +
+        '<a href="' +
+        url +
+        '" download="' +
+        esc(m.f) +
+        '">↓ ' +
+        esc(m.f) +
+        "</a>"
+      );
+    }
+    async function historyLoad(bottom = false) {
+      let id = ++serial,
+        c = C,
+        r = await api("history", { c, limit });
+      if (id != serial || C != c || !chat()) return;
+      M = r.messages.reverse();
+      let box = $("messages"),
+        stick =
+          bottom || box.scrollHeight - box.scrollTop - box.clientHeight < 85;
+      let html =
+        (query ? btn("Qidiruvni yopish", "query='';historyLoad(true)") : "") +
+        (M.length == limit && limit < 5000
+          ? btn("Avvalgi xabarlar", "limit+=100;historyLoad()")
+          : "");
+      for (let m of M) {
+        if (query && !(m.t + " " + (m.f || "")).toLowerCase().includes(query))
+          continue;
+        let mine = m.u == S.me,
+          p = M.find((z) => z.id == m.reply);
+        html +=
+          '<article class="' +
+          (mine ? "mine" : "") +
+          '">' +
+          (!mine ? "<b>" + esc(nameOf(m.u)) + "</b>" : "") +
+          (m.reply
+            ? "<blockquote class=crop>" +
+              esc(p?.t || p?.f || "Oldingi xabar") +
+              "</blockquote>"
+            : "") +
+          media(m) +
+          '<div style="white-space:pre-wrap">' +
+          esc(m.t) +
+          "</div><small>" +
+          (m.edited ? "tahrirlangan · " : "") +
+          new Date(m.stamp * 1000).toLocaleString("uz-UZ", {
+            day: "2-digit",
+            month: "2-digit",
+            hour: "2-digit",
+            minute: "2-digit",
+          }) +
+          (mine ? (m.id <= r.seen ? " ✓✓" : " ✓") : "") +
+          btn("•••", "actions(" + m.id + ")") +
+          "</small></article>";
+      }
+      if (box.dataset.last !== html || !box.innerHTML) {
+        box.innerHTML = html || '<p class="muted center">Xabarlar yo‘q</p>';
+        box.dataset.last = html;
+      }
+      if (stick) {
+        box.scrollTop = box.scrollHeight;
+        box
+          .querySelectorAll("img")
+          .forEach(
+            (im) => (im.onload = () => (box.scrollTop = box.scrollHeight)),
+          );
+      }
+      if (!document.hidden && !query && M.length && chat().seen < M.at(-1).id) {
+        chat().seen = M.at(-1).id;
+        chat().count = 0;
+        render();
+        await api("history", { c, i: chat().seen, limit: 1 });
+      }
+    }
+    document.onvisibilitychange = () => {
+      if (!document.hidden && S.me) refresh();
+    };
+    function modal(title, h) {
+      $("modal").innerHTML =
+        '<div class=stack><div class=row><h2 class="fill crop">' +
+        esc(title) +
+        "</h2>" +
+        btn("✕", "$('modal').close()") +
+        "</div>" +
+        h +
+        "</div>";
+      $("modal").showModal();
+    }
+    async function act(a, d = {}) {
+      $("modal").close();
+      let r = await api(a, { c: C, ...d });
+      await refresh();
+      if (r.id) {
+        tab(0);
+        openChat(r.id);
+      }
+    }
+    function contact(u) {
+      modal(
+        nameOf(u),
+        avatar(u) +
+          "<small>@" +
+          u +
+          " · " +
+          esc(user(u).bio) +
+          "</small>" +
+          btn("Xabar yozish", "act('direct',{v:'" + u + "'})", "primary") +
+          btn(
+            S.blocks.includes(u) ? "Blokdan chiqarish" : "Bloklash",
+            "act('block',{v:'" + u + "'})",
+          ) +
+          btn("Shikoyat", "report('" + u + "')", "red"),
+      );
+    }
+    function report(v) {
+      let t = prompt("Sabab");
+      if (t) act("report", { v, t });
+    }
+    function selectPeople(skip) {
+      return (
+        '<select id=person style="padding:12px">' +
+        S.users
+          .filter((x) => !skip.includes(x.u))
+          .map(
+            (x) =>
+              '<option value="' +
+              x.u +
+              '">' +
+              esc(x.n) +
+              " @" +
+              x.u +
+              "</option>",
+          )
+          .join("") +
+        "</select>"
+      );
+    }
+    function group() {
+      modal(
+        "Yangi guruh",
+        '<input id=g placeholder="Guruh nomi"><small>Birinchi a’zoni tanlang. Keyin guruh menyusidan boshqa a’zolarni qo‘shing.</small>' +
+          selectPeople([S.me]) +
+          btn(
+            "Yaratish",
+            "act('group',{t:$('g').value,v:$('person').value})",
+            "primary",
+          ),
+      );
+    }
+    function info() {
+      let x = chat(),
+        h =
+          btn(
+            x.muted
+              ? "Bildirishnomalarni yoqish"
+              : "Bildirishnomalarni o‘chirish",
+            "act('muted')",
+          ) +
+          btn("Xabar qidirish", "findMsg()") +
+          btn(
+            x.pin ? "Mahkamlashni bekor qilish" : "Mahkamlash",
+            "act('pin')",
+          ) +
+          btn(x.archive ? "Arxivdan chiqarish" : "Arxivlash", "act('archive')");
+      if (!x.owner) h += btn("Profil", "contact('" + peer(x) + "')");
+      else {
+        if (x.role)
+          h +=
+            btn("Nomini o‘zgartirish", "renameRoom()") +
+            selectPeople(x.people) +
+            btn("A’zo qo‘shish", "act('add',{v:$('person').value})", "primary");
+        for (let u of x.people)
+          h +=
+            '<div class=row><span class="fill crop">' +
+            esc(nameOf(u)) +
+            (u == x.owner ? " ★" : x.admins.includes(u) ? " · admin" : "") +
+            "</span>" +
+            (x.role && u != S.me && u != x.owner
+              ? btn("−", "act('kick',{v:'" + u + "'})") +
+                (x.owner == S.me
+                  ? btn("Admin ±", "act('role',{v:'" + u + "'})") +
+                    btn(
+                      "Egasi",
+                      "if(confirm('Guruh egaligi berilsinmi?'))act('transfer',{v:'" +
+                        u +
+                        "'})",
+                    )
+                  : "")
+              : "") +
+            "</div>";
+        if (x.owner != S.me)
+          h += btn("Guruhdan chiqish", "act('leave')", "red");
+      }
+      modal(label(x), h);
+    }
+    function renameRoom() {
+      let t = prompt("Yangi nom");
+      if (t) act("rename", { t });
+    }
+    function findMsg() {
+      query = (prompt("Qidirish") || "").toLowerCase();
+      limit = 5000;
+      $("modal").close();
+      historyLoad(true);
+    }
+    function actions(i) {
+      let m = M.find((x) => x.id == i);
+      modal(
+        "Xabar",
+        btn("Javob berish", "compose(" + i + ",false)") +
+          btn("Yo‘naltirish", "forward(" + i + ")") +
+          (m.u == S.me
+            ? btn("Tahrirlash", "compose(" + i + ",true)") +
+              btn(
+                "O‘chirish",
+                "if(confirm('O‘chirilsinmi?'))act('delete',{i:" + i + "})",
+                "red",
+              )
+            : chat().role
+              ? btn(
+                  "Guruhdan o‘chirish",
+                  "if(confirm('Xabar o‘chirilsinmi?'))act('delete',{i:" +
+                    i +
+                    "})",
+                  "red",
+                )
+              : ""),
+      );
+    }
+    function forward(i) {
+      modal(
+        "Yo‘naltirish",
+        S.chats
+          .map((x) =>
+            btn(label(x), "act('forward',{c:" + x.id + ",i:" + i + "})"),
+          )
+          .join(""),
+      );
+    }
+    function clearCompose() {
+      if (edit) $("text").value = "";
+      reply = edit = 0;
+      file = null;
+      $("file").value = "";
+      $("context").hidden = true;
+    }
+    function context(t) {
+      $("context").hidden = false;
+      $("context").innerHTML = btn("✕", "clearCompose()") + esc(t.slice(0, 70));
+    }
+    function compose(i, e) {
+      $("modal").close();
+      clearCompose();
+      let m = M.find((x) => x.id == i);
+      if (e) {
+        edit = i;
+        $("text").value = m.t;
+        context("Tahrirlash");
+      } else {
+        reply = i;
+        context("↩ " + (m.t || m.f));
+      }
+      $("text").focus();
+    }
+    $("file").onchange = (e) => {
+      file = e.target.files[0];
+      if (file) {
+        edit = 0;
+        context(file.name);
+      }
+    };
+    let busy = false;
+    async function send() {
+      if (busy || !($("text").value.trim() || file)) return;
+      busy = true;
+      let c = C,
+        t = $("text").value;
+      try {
+        await api(edit ? "edit" : "send", {
+          c,
+          t,
+          i: edit || reply,
+          ...(file ? { file } : {}),
+        });
+        if (c == C) {
+          if ($("text").value == t) $("text").value = "";
+          clearCompose();
+          await historyLoad(true);
+        }
+      } finally {
+        busy = false;
+      }
+    }
+    $("text").onkeydown = (e) => {
+      if (e.key == "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        send();
+      }
+    };
+    $("text").oninput = () => {
+      if (Date.now() - typing > 2200) {
+        typing = Date.now();
+        api("typing", { c: C });
+      }
+    };
+    async function recordVoice() {
+      if (rec?.state == "recording") return rec.stop();
+      let c = C,
+        s = await navigator.mediaDevices.getUserMedia({ audio: true }),
+        a = [],
+        r = (rec = new MediaRecorder(s));
+      r.ondataavailable = (e) => a.push(e.data);
+      r.onstop = () => {
+        s.getTracks().forEach((t) => t.stop());
+        $("mic").textContent = "🎙";
+        if (C == c) {
+          edit = 0;
+          file = new File(
+            a,
+            r.mimeType.includes("mp4") ? "ovoz.m4a" : "ovoz.webm",
+            { type: r.mimeType },
+          );
+          context("Ovoz yozildi · yuborish uchun ➤");
+        }
+      };
+      r.start();
+      $("mic").textContent = "⏹";
+      setTimeout(() => {
+        if (r.state == "recording") r.stop();
+      }, 120000);
+    }
+    function profile() {
+      let x = user(S.me);
+      modal(
+        "@" + S.me,
+        '<input id=n value="' +
+          esc(x.n) +
+          '"><input placeholder="Men haqimda" id=bio value="' +
+          esc(x.bio) +
+          '"><small>Profil rasmi</small><input id=photo type=file accept="image/*">' +
+          btn("Saqlash", "saveProfile()", "primary") +
+          btn(
+            "Yorug‘ / tungi rejim",
+            "localStorage.dark=+document.body.classList.toggle('dark')",
+          ) +
+          btn("Bildirishnomalarni yoqish", "Notification.requestPermission()") +
+          (S.admin ? btn("Administrator paneli", "adminPanel()") : "") +
+          btn("Parolni yangilash", "passwordForm()") +
+          btn("Chiqish", "logout('logout')") +
+          btn("Barcha qurilmalardan chiqish", "logout('allout')", "red"),
+      );
+    }
+    async function logout(a) {
+      await api(a);
+      location.reload();
+    }
+    async function saveProfile() {
+      let d = { t: $("n").value, bio: $("bio").value },
+        f = $("photo").files[0];
+      if (f) {
+        let im = await createImageBitmap(f),
+          can = document.createElement("canvas"),
+          s = Math.min(im.width, im.height);
+        can.width = can.height = 144;
+        can
+          .getContext("2d")
+          .drawImage(
+            im,
+            (im.width - s) / 2,
+            (im.height - s) / 2,
+            s,
+            s,
+            0,
+            0,
+            144,
+            144,
+          );
+        d.photo = can.toDataURL("image/jpeg", 0.85);
+      }
+      act("profile", d);
+    }
+    function adminPanel() {
+      location.href = "/admin/";
+    }
+    function passwordForm() {
+      modal(
+        "Parolni yangilash",
+        '<input id=old type=password placeholder="Joriy parol"><input id=newpass type=password placeholder="Yangi parol">' +
+          btn("Saqlash", "changePassword()", "primary"),
+      );
+    }
+    async function changePassword() {
+      await api("password", { old: $("old").value, p: $("newpass").value });
+      toast("Parol yangilandi");
+    }
+    let pc, stream, callId, ring, token, linkTimer;
+    const signal = (data, c = callId) =>
+      api("signal", { c, data: JSON.stringify({ ...data, token }) });
+    function hang(notify = true) {
+      if (notify && callId) signal({ end: true });
+      clearTimeout(linkTimer);
+      clearTimeout(ring);
+      pc?.close();
+      stream?.getTracks().forEach((x) => x.stop());
+      pc = stream = callId = null;
+      $("call").hidden = true;
+      $("self").srcObject = $("remote").srcObject = null;
+    }
+    function mute(b) {
+      let t = stream?.getAudioTracks()[0];
+      if (t) {
+        t.enabled = !t.enabled;
+        b.textContent = t.enabled
+          ? "Mikrofonni o‘chirish"
+          : "Mikrofonni yoqish";
+      }
+    }
+    async function dial(video, offer = null) {
+      if (!offer) {
+        if (callId) return;
+        callId = C;
+        token = crypto.randomUUID();
+        $("caller").textContent = label(chat()) + " · ulanmoqda…";
+      }
+      $("call").hidden = false;
+      $("accept").hidden = true;
+      let id = token;
+      try {
+        let s = await navigator.mediaDevices.getUserMedia({
+          audio: true,
+          video,
+        });
+        if (!callId || id != token) {
+          s.getTracks().forEach((t) => t.stop());
+          return;
+        }
+        stream = s;
+        $("self").srcObject = s;
+        let p = (pc = new RTCPeerConnection({ iceServers: S.ice }));
+        p.ontrack = (e) => ($("remote").srcObject = e.streams[0]);
+        p.onconnectionstatechange = () => {
+          if (p != pc) return;
+          if (p.connectionState == "connected") {
+            clearTimeout(linkTimer);
+            clearTimeout(ring);
+            $("caller").textContent = "Aloqa o‘rnatildi";
+          }
+          if (p.connectionState == "failed") {
+            hang();
+            toast("Ulanib bo‘lmadi");
+          }
+        };
+        s.getTracks().forEach((t) => p.addTrack(t, s));
+        if (offer) await p.setRemoteDescription(offer);
+        await p.setLocalDescription(
+          offer ? await p.createAnswer() : await p.createOffer(),
+        );
+        if (p.iceGatheringState != "complete")
+          await new Promise((resolve) => {
+            p.onicegatheringstatechange = () => {
+              if (p.iceGatheringState == "complete") resolve();
+            };
+            setTimeout(resolve, 8000);
+          });
+        if (p != pc) return;
+        await signal({ desc: p.localDescription, video });
+        if (!offer) ring = setTimeout(() => hang(), 45000);
+        else if (p.connectionState != "connected")
+          linkTimer = setTimeout(() => {
+            hang();
+            toast("Tarmoq ulanmadi. STUN yoki TURN sozlamalarini tekshiring");
+          }, 25000);
+      } catch (e) {
+        hang();
+        throw e;
+      }
+    }
+    async function incoming(e) {
+      let d = JSON.parse(e.data);
+      if (d.desc?.type == "offer") {
+        if (callId) return;
+        token = d.token;
+        callId = e.signal;
+        $("call").hidden = $("accept").hidden = false;
+        $("modal").close();
+        $("caller").textContent =
+          nameOf(e.u) + (d.video ? " · Video" : " · Ovozli") + " qo‘ng‘iroq";
+        $("accept").onclick = () => {
+          clearTimeout(ring);
+          dial(d.video, d.desc);
+        };
+        ring = setTimeout(() => hang(), 46000);
+      } else if (callId == e.signal && token == d.token) {
+        if (d.end) hang(false);
+        else if (pc) {
+          clearTimeout(ring);
+          await pc.setRemoteDescription(d.desc);
+          if (pc && pc.connectionState != "connected")
+            linkTimer = setTimeout(() => {
+              hang();
+              toast("Ulanish vaqti tugadi");
+            }, 25000);
+        }
+      }
+    }
+    function connect() {
+      async function poll() {
+        try {
+          await refresh();
+        } catch (e) {
+          $("status").textContent = "Qayta ulanmoqda…";
+        } finally {
+          setTimeout(poll, callId ? 1200 : 3000);
+        }
+      }
+      setTimeout(poll, 3000);
+    }
+    refresh()
+      .then(() => {
+        $("auth").hidden = true;
+        $("app").hidden = false;
+        connect();
+      })
+      .catch((e) => {
+        if (e.message) toast(e.message);
+      });
+  </script>
+</html>
+{% endverbatim %}
