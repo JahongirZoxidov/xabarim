@@ -4,7 +4,7 @@
 @media(max-width:730px){aside{width:100%}main.open aside,main:not(.open) section{display:none}#back{display:block!important}header,footer{padding:9px;gap:3px}article{max-width:90%}.icon{padding:6px}}
 </style>
 <div id=auth><form class="card stack" id=login><div class=row><div class=logo>↗</div><h1>Aloqa</h1></div><p class=muted>Shaxsiy va guruh suhbatlari</p><h2 id=heading>Kirish</h2><input name=t placeholder="Ism va familiya" hidden maxlength=45><input name=v placeholder="Login" required autocomplete=username><input name=p placeholder="Parol · kamida 8 belgi" type=password minlength=8 required><button class=primary id=submit>Kirish</button><button type=button id=switcher>Ro‘yxatdan o‘tish</button></form></div>
-<main hidden id=app><aside><header><div class=logo>↗</div><div class=fill><h2>Xabarim</h2><small id=status></small></div><button onclick="profile()" id=me title=Profil style="padding:0"></button></header>
+<main hidden id=app><aside><header><div class=logo>↗</div><div class=fill><h2>Aloqa</h2><small id=status></small></div><button onclick="profile()" id=me title=Profil style="padding:0"></button></header>
 <div class="stack pad"><input id=search placeholder="Ism yoki login bo‘yicha qidiring"><div class=row id=tabs></div><button class=primary onclick="group()">＋ Yangi guruh</button></div><div class=scroll id=list></div></aside>
 <section><div id=empty><div class=pad><div class=logo style="margin:0 auto 16px">↗</div><h2>Suhbatni boshlang</h2><p class=muted>Kontaktlardan suhbatdosh tanlang.</p><br><button class=primary onclick="tab(1)">Kontaktlarni ochish</button></div></div>
 <div id=room hidden class="stack fill" style="gap:0"><header><button id=back onclick="openChat(0)">‹</button><div id=title class="row fill" onclick="info()" style="cursor:pointer"></div><div id=calls><button class=icon title="Ovozli qo‘ng‘iroq" onclick="dial(false)">☎</button><button class=icon title="Video qo‘ng‘iroq" onclick="dial(true)">📹</button></div><button onclick="info()">•••</button></header>
@@ -125,7 +125,7 @@ function hang(notify=true){
 }
 function mute(b){let t=stream?.getAudioTracks()[0];if(t){t.enabled=!t.enabled;b.textContent=t.enabled?'Mikrofonni o‘chirish':'Mikrofonni yoqish'}}
 async function dial(video,offer=null){
- if(!offer){if(callId)return;callId=C;token=crypto.randomUUID();$('caller').textContent=label(chat())+' · ulanmoqda…'}
+ if(ws?.readyState!==1)return toast('Qo‘ng‘iroq uchun WebSocket kerak');if(!offer){if(callId)return;callId=C;token=crypto.randomUUID();$('caller').textContent=label(chat())+' · ulanmoqda…'}
  $('call').hidden=false;$('accept').hidden=true
  let id=token
  try{
@@ -154,11 +154,16 @@ async function incoming(e){
  ring=setTimeout(()=>hang(),46000)
  }else if(callId==e.signal&&token==d.token){if(d.end)hang(false);else if(pc)await pc.setRemoteDescription(d.desc)}
 }
-let resetTyping
+let resetTyping,pollTimer,retryTimer
 function connect(){
  ws=new WebSocket((location.protocol=='https:'?'wss://':'ws://')+location.host+'/ws')
- ws.onopen=()=>{$('status').textContent='@'+S.me+' · onlayn';refresh()}
- ws.onclose=()=>{$('status').textContent='Qayta ulanmoqda…';setTimeout(async()=>{await refresh();connect()},2000)}
+ ws.onopen=()=>{clearInterval(pollTimer);clearTimeout(retryTimer);$('status').textContent='@'+S.me+' · onlayn';refresh()}
+ ws.onclose=()=>{
+  $('status').textContent='HTTP · har 5 soniyada yangilanadi'
+  clearInterval(pollTimer)
+  pollTimer=setInterval(()=>{if(!document.hidden)refresh().catch(()=>{})},5000)
+  retryTimer=setTimeout(connect,12000)
+ }
  ws.onmessage=({data})=>{
  let e=JSON.parse(data)
  if(e.signal)return incoming(e)
